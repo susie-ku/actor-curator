@@ -1,8 +1,8 @@
-# Table-1 reproduction — results snapshot (2026-11-26)
+# Table-1 reproduction — results (training finished 2026-11-27)
 
-**Incomplete.** 13 of 16 (benchmark, method) cells have finished 100 steps. Still running / queued on 2026-11-26:
-ARC-1D SEC (job 96519, running), ARC-1D PCL (96520, queued), greedy re-evaluation of the four MATH step-100
-checkpoints (93902, queued). This file will be regenerated when they finish.
+All 16 (benchmark, method) cells have finished 100 steps. One evaluation job is still queued: a greedy re-evaluation
+of the four MATH step-100 checkpoints (job 93902, waiting for the node that holds the checkpoints; see PROBLEMS.md D).
+Its numbers will be appended here when it runs.
 
 Setup: Qwen2.5-3B actor, Qwen3-0.6B curator, 100 steps, validation every 10 steps (T=1.0, top-p 0.7, n=1),
 one RTX PRO 6000 (96 GB) per run, seed 1. Numbers are the **peak** validation accuracy (%) within 100 steps.
@@ -14,11 +14,11 @@ Regenerate the table with `python repro/collect_results.py` (TensorBoard logs in
 
 | benchmark / data_source | Uniform | SEC | PCL | AC | paper (Uniform / SEC / PCL / AC) |
 |---|---|---|---|---|---|
-| arc / arc-easy-test | 57.00 | 12.50 (≤40) | — | 57.50 | — |
-| arc / arc-hard-test | 29.00 | 3.00 (≤40) | — | 31.50 | — |
-| arc / arc-medium-test | 38.00 | 3.50 (≤40) | — | 35.00 | — |
-| arc / arc-very_hard-test | 23.50 | 1.50 (≤40) | — | 25.00 | 19.50 / 18.50 / 18.50 / 31.00 |
-| arc / mean4 | 36.87 | 4.87 (≤40) | — | 37.25 | 26.74 / 27.87 / 26.37 / 36.37 |
+| arc / arc-easy-test | 57.00 | 50.50 | 51.50 | 57.50 | — |
+| arc / arc-hard-test | 29.00 | 27.50 | 29.50 | 31.50 | — |
+| arc / arc-medium-test | 38.00 | 29.00 | 31.50 | 35.00 | — |
+| arc / arc-very_hard-test | 23.50 | 23.50 | 24.50 | 25.00 | 19.50 / 18.50 / 18.50 / 31.00 |
+| arc / mean4 | 36.87 | 31.62 | 33.87 | 37.25 | 26.74 / 27.87 / 26.37 / 36.37 |
 | countdown / countdown-easy-test | 75.00 | 52.50 | 62.50 | 63.00 | — |
 | countdown / countdown-hard-test | 22.00 | 21.50 | 19.00 | 20.50 | — |
 | countdown / countdown-medium-test | 40.00 | 26.50 | 33.00 | 34.50 | — |
@@ -33,7 +33,15 @@ Regenerate the table with `python repro/collect_results.py` (TensorBoard logs in
 | zebra / zebra-medium-test | 45.00 | 48.50 | 49.50 | 48.50 | — |
 | zebra / zebra-very_hard-test | 29.00 | 26.50 | 24.00 | 26.00 | 30.50 / 27.50 / 26.00 / 34.50 |
 
-Cells marked `(≤40)` are from a run that was still in progress at step 40.
+## Reading (one seed per cell)
+
+- **ARC-1D**: AC 37.3 ≈ Uniform 36.9 > PCL 33.9 > SEC 31.6. AC reproduces the paper's 36.4, but Uniform is 10 points above
+  the paper's Uniform, so the AC-vs-Uniform gain (paper +9.6) is absent.
+- **Zebra**: all four methods 43.6–45.0, about 8 points above the paper for every method; no method separates.
+- **Countdown**: Uniform 36.9 > AC 32.3 > PCL 30.1 > SEC 26.8; every method is 10–30 points below the paper and the ranking is reversed.
+- **MATH**: MATH500 plateaus at 64–65 for every method (paper 80–83). AIME24 is 30 problems at n=1 (one problem = 3.3 points),
+  so the AC lead there (16.7 vs 6.7–10.0) is within noise. The untrained model scores 26.8 greedy / 16.8 sampled on MATH500
+  with the recipe prompt, against π_ref = 61.8 in the paper (PROBLEMS.md A7).
 
 ## Untrained model (greedy decoding, job 96517)
 
@@ -51,10 +59,14 @@ arc_ac_qwen2.5-3b_s1                     arc-easy-test            57.50   100   
 arc_ac_qwen2.5-3b_s1                     arc-medium-test          35.00   100       100    1.50
 arc_ac_qwen2.5-3b_s1                     arc-hard-test            31.50   100       100    0.50
 arc_ac_qwen2.5-3b_s1                     arc-very_hard-test       25.00   100       100    1.00
-arc_sec_qwen2.5-3b_s1                    arc-easy-test            12.50    40        40    2.50
-arc_sec_qwen2.5-3b_s1                    arc-medium-test           3.50    30        40    1.50
-arc_sec_qwen2.5-3b_s1                    arc-hard-test             3.00    40        40    0.50
-arc_sec_qwen2.5-3b_s1                    arc-very_hard-test        1.50    20        40    1.00
+arc_pcl_qwen2.5-3b_s1                    arc-easy-test            51.50   100       100    2.50
+arc_pcl_qwen2.5-3b_s1                    arc-medium-test          31.50    90       100    1.50
+arc_pcl_qwen2.5-3b_s1                    arc-hard-test            29.50   100       100    0.50
+arc_pcl_qwen2.5-3b_s1                    arc-very_hard-test       24.50   100       100    1.00
+arc_sec_qwen2.5-3b_s1                    arc-easy-test            50.50    90       100    2.50
+arc_sec_qwen2.5-3b_s1                    arc-medium-test          29.00   100       100    1.50
+arc_sec_qwen2.5-3b_s1                    arc-hard-test            27.50    90       100    0.50
+arc_sec_qwen2.5-3b_s1                    arc-very_hard-test       23.50   100       100    1.00
 arc_uniform_qwen2.5-3b_s1                arc-easy-test            57.00   100       100    2.50
 arc_uniform_qwen2.5-3b_s1                arc-medium-test          38.00   100       100    1.50
 arc_uniform_qwen2.5-3b_s1                arc-hard-test            29.00   100       100    0.50

@@ -369,3 +369,42 @@ the Table-2 values and the scripts were edited afterwards for exploratory runs.
   Reading (one seed each): AC ≈ Uniform on ARC and Zebra (paper: AC +10 and +2.5 over Uniform); our Uniform baselines are much
   stronger than the paper's on ARC/Zebra, and every Countdown method is far below the paper. The curator shows no measurable
   gain over random selection in this reproduction so far.
+- 2026-11-26 11:00 — Created branch `repro/table1-qwen2.5-3b` (3 commits: the A8 reward fix; repro/ scripts + this file;
+  repro/results.md snapshot marked NOT FINAL — ARC SEC running, ARC PCL and the checkpoint greedy eval queued). Not pushed:
+  no GitHub credentials on this machine. tensorboard_log/ (42 MB) and actor_curator_ideas.md deliberately left out of git.
+  TODO when the last three jobs finish: rerun repro/collect_results.py, regenerate repro/results.md, commit "results: final".
+- 2026-11-26 15:35 — ARC SEC 96519 at step 75 after 13.7 h (step-70 validation mean4 19.0 %, very_hard 12 %; ARC Uniform was
+  ~20 % at step 70 and ended at 36.9) → finishes ≈ 20:30 today. **titan-1 is blocked again**: the other group's 3-day job 92747
+  ended at 11:43 and was immediately followed by 92748 (same user, 8 GPUs + all node memory, 3-day limit) → the pinned
+  checkpoint greedy eval 93902 now has SLURM start estimate **2026-11-29 11:43**. Nothing can run on titan-1 meanwhile (memory
+  fully allocated), so the MATH checkpoints cannot be copied off either. Since 93902 is now far away, backfill should start
+  ARC PCL 96520 right after ARC SEC (2.5-day limit ends before 93902's estimate), so the card should not idle. DECISION: leave
+  93902 queued; the trained-checkpoint greedy numbers arrive ~Nov 29 unless titan-1 frees earlier. Branch pushed to the fork.
+- 2026-11-27 09:05 — **ARC SEC 96519 finished** (16.3 h): peak mean4 31.6, very_hard 23.5 (paper 27.9 / 18.5); below ARC AC 37.3
+  and Uniform 36.9. **ARC PCL 96520** backfilled immediately after it on titan-3 (as predicted) and is at step 90 after 14.9 h:
+  current peak mean4 31.5, very_hard 19.0 (paper 26.4 / 18.5) → finishes ≈ 10:00. That completes all 16 training cells; only the
+  trained-checkpoint greedy eval 93902 remains (titan-1 still held by 92748, estimate 2026-11-29 11:43). Next: regenerate
+  repro/results.md, update the README branch section, commit.
+- 2026-11-27 09:30 — **All 16 training cells finished.** ARC PCL 96520 done (15.1 h): peak mean4 33.9, very_hard 24.5
+  (paper 26.4 / 18.5). Only the trained-checkpoint greedy eval 93902 remains (titan-1, reason now "Resources"; estimate
+  2026-11-29 11:43). repro/results.md regenerated, README branch section updated, committed on `repro/table1-qwen2.5-3b`.
+
+  **Final training table** (peak within 100 steps, %; "hard" = `-very_hard-test`; mean4 = mean of the 4 levels; one seed):
+
+  | | Uniform | SEC | PCL | AC | paper U / SEC / PCL / AC |
+  |---|---|---|---|---|---|
+  | Countdown mean4 | 36.9 | 26.8 | 30.1 | 32.3 | 44.7 / 58.9 / 57.2 / 62.1 |
+  | Countdown very_hard | 10.5 | 8.5 | 10.0 | 15.0 | 41.0 / 51.5 / 48.0 / 58.0 |
+  | Zebra mean4 | 44.5 | 43.6 | 43.6 | 45.0 | 35.1 / 36.0 / 34.1 / 37.6 |
+  | Zebra very_hard | 29.0 | 26.5 | 24.0 | 26.0 | 30.5 / 27.5 / 26.0 / 34.5 |
+  | ARC-1D mean4 | 36.9 | 31.6 | 33.9 | 37.3 | 26.7 / 27.9 / 26.4 / 36.4 |
+  | ARC-1D very_hard | 23.5 | 23.5 | 24.5 | 25.0 | 19.5 / 18.5 / 18.5 / 31.0 |
+  | MATH500 | 64.2 | 64.4 | 65.4 | 64.2 | 83.0 / 81.0 / 79.8 / 81.0 |
+  | AIME24 | 10.0 | 10.0 | 6.7 | 16.7 | 23.3 / 20.0 / 23.3 / 30.0 |
+  | AMC | 33.7 | 37.4 | 37.4 | 38.6 | – |
+
+  Reading: AC is best or tied on ARC, Zebra, AIME24 and AMC, but never by more than seed noise (ARC +0.4 over Uniform, Zebra
+  +0.5, AIME24 = 2 problems); on Countdown Uniform beats AC by 4.6. The paper's AC-vs-Uniform gains (+9.6 ARC, +17.4 Countdown,
+  +2.5 Zebra, −2 MATH500) do not appear. Our Uniform/SEC/PCL baselines are far stronger than the paper's on ARC and Zebra, and
+  all Countdown methods are far weaker; both point to protocol differences (B1 dormant/warm-up for baselines, B8 level mapping,
+  A7 MATH eval) rather than to the curator itself. A second seed would be needed before reading anything into ±1-point gaps.

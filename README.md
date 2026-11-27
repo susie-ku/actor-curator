@@ -22,8 +22,8 @@ the Actor-Curator method is implemented on top of verl's PPO training loop. See
 ## This branch: independent reproduction of Table 1 (`repro/table1-qwen2.5-3b`)
 
 An end-to-end re-run of Table 1 (Qwen2.5-3B actor, Qwen3-0.6B curator; Countdown / Zebra / ARC-1D / MATH ×
-Actor-Curator / Uniform / SEC / PCL, 100 steps, one 96 GB GPU per run). **Work in progress: 13 of 16 cells are
-finished; ARC-1D SEC/PCL and a greedy re-evaluation of the MATH checkpoints are still running** (status in PROBLEMS.md).
+Actor-Curator / Uniform / SEC / PCL, 100 steps, one 96 GB GPU per run). **All 16 training cells finished on
+2026-11-27; one evaluation job (greedy re-evaluation of the MATH checkpoints) is still queued** (status in PROBLEMS.md).
 
 The runs were set up and driven by an AI agent (Claude Code) from this single instruction, given on 2026-11-04;
 every later decision it had to make is logged in PROBLEMS.md:
