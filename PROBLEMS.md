@@ -74,6 +74,7 @@ overrides from wrapper scripts in `repro/` (new, untracked directory).
   π_ref = 0.00 matches.
 
 - 2026-11-26 UPDATE: greedy decoding does NOT close the gap. Job 96517 evaluated the *untrained* Qwen2.5-3B with `do_sample=false` on the recipe's prompt (R1-style "A conversation between User and Assistant …", `\boxed{}` instruction): MATH500 **26.8 %**, AMC 15.7 %, AIME24 0.0 % (sampled T=1.0/top-p 0.7 at step 0: 16.8 / 9.6 / 0.0). So decoding temperature explains ≤10 of the 45 points to the paper's π_ref 61.8. What is left: a different prompt/few-shot or chat-template evaluation, a different grader, or a different checkpoint (as I recall, the Qwen2.5 report lists the 3B *base* at ≈42.6 % MATH 4-shot and the 3B *Instruct* at ≈65.9 %). Our trained MATH runs plateau at 64–65 %, i.e. about the paper's π_ref. → still a QUESTION for you; nothing to change on our side without knowing the paper's protocol.
+- 2026-11-28 UPDATE: the four step-100 checkpoints under greedy decoding (job 93902): MATH500 Uniform 62.8, SEC 62.6, PCL 65.0, AC 64.8 — within 2 points of their sampled peaks (64.2 / 64.4 / 65.4 / 64.2). Greedy vs. sampled is not the difference to the paper's 80–83.
 ### A8. Countdown / Zebra / ARC reward is identically zero with the shipped code  **(RESOLVED 2026-11-22 — patch applied on your instruction)**
 - `verl/utils/reward_score/__init__.py::extract_solution` (used by the countdown/zebra/arc scorers) first cuts the text at
   an `"Assistant:"` / `"<|im_start|>assistant"` marker and **returns `None` if the marker is absent**; the `sec` reward
@@ -408,3 +409,10 @@ the Table-2 values and the scripts were edited afterwards for exploratory runs.
   +2.5 Zebra, −2 MATH500) do not appear. Our Uniform/SEC/PCL baselines are far stronger than the paper's on ARC and Zebra, and
   all Countdown methods are far weaker; both point to protocol differences (B1 dormant/warm-up for baselines, B8 level mapping,
   A7 MATH eval) rather than to the curator itself. A second seed would be needed before reading anything into ±1-point gaps.
+- 2026-11-29 14:30 — **Everything finished.** titan-1 freed early (the other group's job ended ~Nov 28 02:00) and the pinned
+  greedy eval 93902 ran 2026-11-28 02:28–02:50 (22 min: 4 FSDP→HF merges + 5 evaluations). Greedy MATH500 / AMC / AIME24 of the
+  step-100 checkpoints: Uniform 62.8 / 37.3 / 6.7, SEC 62.6 / 32.5 / 6.7, PCL 65.0 / 37.3 / 6.7, AC 64.8 / 27.7 / 6.7; untrained
+  26.8 / 15.7 / 0.0. All trained models answer the same 2 of 30 AIME problems. Greedy ≈ sampled for every checkpoint (A7 updated).
+  repro/results.md now carries the full final table; README branch section says finished; committed on `repro/table1-qwen2.5-3b`.
+  No jobs of this reproduction are queued or running. Open questions for you are unchanged: A7 (MATH π_ref protocol),
+  B1 (dormant/warm-up for baselines), B8 ("-hard" level), plus whether a second seed is wanted.

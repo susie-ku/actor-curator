@@ -1,8 +1,7 @@
-# Table-1 reproduction — results (training finished 2026-11-27)
+# Table-1 reproduction — final results (training finished 2026-11-27, greedy re-evaluation 2026-11-28)
 
-All 16 (benchmark, method) cells have finished 100 steps. One evaluation job is still queued: a greedy re-evaluation
-of the four MATH step-100 checkpoints (job 93902, waiting for the node that holds the checkpoints; see PROBLEMS.md D).
-Its numbers will be appended here when it runs.
+All 16 (benchmark, method) cells finished 100 steps, and the four MATH step-100 checkpoints were re-evaluated with greedy
+decoding (job 93902). Nothing is still running.
 
 Setup: Qwen2.5-3B actor, Qwen3-0.6B curator, 100 steps, validation every 10 steps (T=1.0, top-p 0.7, n=1),
 one RTX PRO 6000 (96 GB) per run, seed 1. Numbers are the **peak** validation accuracy (%) within 100 steps.
@@ -43,13 +42,19 @@ Regenerate the table with `python repro/collect_results.py` (TensorBoard logs in
   so the AC lead there (16.7 vs 6.7–10.0) is within noise. The untrained model scores 26.8 greedy / 16.8 sampled on MATH500
   with the recipe prompt, against π_ref = 61.8 in the paper (PROBLEMS.md A7).
 
-## Untrained model (greedy decoding, job 96517)
+## MATH, greedy decoding (`do_sample=false`), untrained model and step-100 checkpoints (jobs 96517 / 93902)
 
-| data_source | greedy | sampled (T=1.0, top-p 0.7, step 0 of the training runs) | paper π_ref |
-|---|---|---|---|
-| MATH500 | 26.8 | 16.8 | 61.8 |
-| AMC | 15.7 | 9.6 | — |
-| AIME24 | 0.0 | 0.0 | — |
+| model | MATH500 | AMC | AIME24 | MATH500 sampled (T=1.0, top-p 0.7; peak / step 0) |
+|---|---|---|---|---|
+| Qwen2.5-3B untrained | 26.8 | 15.7 | 0.0 | — / 16.8 |
+| Uniform, step 100 | 62.8 | 37.3 | 6.7 | 64.2 / — |
+| SEC, step 100 | 62.6 | 32.5 | 6.7 | 64.4 / — |
+| PCL, step 100 | 65.0 | 37.3 | 6.7 | 65.4 / — |
+| AC, step 100 | 64.8 | 27.7 | 6.7 | 64.2 / — |
+| paper (π_ref → best after 100 steps) | 61.8 → 83.0 | — | → 30.0 | |
+
+Greedy and sampled numbers agree to within 2 points for every trained checkpoint, so the 17–20 point gap to the paper's
+MATH500 numbers is not a decoding effect. The untrained model is 35 points below the paper's π_ref under both decodings.
 
 ## Per-run detail (peak, step of peak, last evaluated step, step-0 accuracy)
 
