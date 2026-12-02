@@ -9,6 +9,40 @@ one RTX PRO 6000 (96 GB) per run, seed 1. Numbers are the **peak** validation ac
 (see PROBLEMS.md B8). Paper = arXiv:2602.20532 Table 1. Decisions and deviations: PROBLEMS.md.
 Regenerate the table with `python repro/collect_results.py` (TensorBoard logs in tensorboard_log/actor_curator_repro, not committed).
 
+## Conclusions (2026-12-02)
+
+**Bottom line.** The method runs end to end after two fixes, but its headline claim did not reproduce: with one seed,
+Actor-Curator is never better than uniform sampling by more than noise, and on Countdown it is worse.
+
+What reproduced
+- Actor-Curator's own ARC-1D number matches the paper (37.3 vs 36.4); its Zebra number is above the paper.
+- Training works on all four benchmarks once the reward extractor is fixed; step-0 accuracies match the paper's π_ref = 0 on
+  Countdown, Zebra and ARC-1D.
+- SEC and PCL land below Actor-Curator on ARC-1D, the ordering the paper reports.
+
+What did not
+- The gain over Uniform is absent: ARC-1D +0.4, Zebra +0.5, Countdown −4.6 (paper +9.6, +2.5, +17.4). Our Uniform baseline is
+  10 points above the paper's on ARC-1D and 9 on Zebra, i.e. the paper's margin comes from weaker baselines, not from a stronger
+  Actor-Curator.
+- Countdown is 10–30 points below the paper for every method, with the ranking reversed. All curves were still rising at step
+  100, so part of this may be the 100-step budget, but the Uniform gap is too large for that alone.
+- MATH500 plateaus at 64–65 for all methods (paper 80–83). The untrained model scores 26.8 greedy vs. the paper's π_ref 61.8 with
+  the same checkpoint name and the recipe's prompt; greedy and sampled agree within 2 points for every checkpoint, so this is an
+  evaluation-protocol or checkpoint difference, not decoding. AIME24 differences are 2 problems out of 30.
+
+What the code and paper left unspecified or wrong
+- The shipped code could not have produced Table 1 as is: rewards were identically zero on three benchmarks (PROBLEMS.md A8),
+  the SEC script crashed on a missing config key (A9), and the curator was configured to stay dormant for 120 steps, so it would
+  never have selected a problem within the 100-step window (B1).
+- The paper states no seed count, no π_ref decoding or prompt, no mapping of "-hard" to a difficulty level, and no dormant /
+  warm-up schedule for the baselines. Each was a judgment call here (PROBLEMS.md B1, B8, B9, A7).
+
+Caveats on our side: one seed per cell (B9); one hardware configuration (one 96 GB GPU, vLLM memory fraction 0.75 instead of
+0.85, otherwise identical batch sizes and lengths); curator schedule 20 + 5 for all curator methods.
+
+What would settle it: author answers on A7, B1, B8 and the seed count; two more seeds for Actor-Curator and Uniform on Countdown,
+Zebra and ARC-1D (~110 GPU-hours); a look at why Countdown is far off for every method, starting from the prompt and data split.
+
 ## Peak accuracy vs. paper
 
 | benchmark / data_source | Uniform | SEC | PCL | AC | paper (Uniform / SEC / PCL / AC) |
