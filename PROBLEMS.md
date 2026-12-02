@@ -184,6 +184,16 @@ the Table-2 values and the scripts were edited afterwards for exploratory runs.
 
 ---
 
+### B9. Number of seeds  (QUESTION — raised by you 2026-11-29; should have been logged here at launch)
+- Every cell was run with ONE seed (`++data.seed=1`; the recipe scripts set no seed at all). Reasons at the time: the paper's
+  Table 1 gives single values with no seed count or error bars (C), the README runs each script once, and 16 runs already cost
+  ≈150 GPU-hours (Countdown 4–6 h, Zebra 7–8 h, MATH 8–12 h, ARC 15–16 h per run) on a single guaranteed card.
+- Consequence: method gaps of ≤1–2 points (ARC AC 37.3 vs Uniform 36.9, Zebra 45.0 vs 44.5, AIME24 = 2 problems) are not
+  interpretable. Only the large effects (Countdown far below the paper, Zebra far above, MATH500 plateau at 64–65) are robust to this.
+- Options: (a) seeds 2–3 for all 16 cells ≈ 300 GPU-h (≈2 days on the 3 normal-QoS cards if not pre-empted, ≈13 days on the
+  one guaranteed card); (b) seeds 2–3 for AC and Uniform only on Countdown/Zebra/ARC (12 runs ≈ 110 GPU-h, ≈1.5 days on 3 cards);
+  (c) stop here. `repro/submit.sh` already takes `SEED=`; nothing else needs changing. → waiting for your decision.
+
 ## C. Observations about the repo/paper that you may want to know
 - README's "App. K" (7B / Qwen3-1.7B) does not exist in the arXiv paper (appendices go A–J; the only alternative
   actor is Llama-3.2-3B-Instruct, Table 4).
